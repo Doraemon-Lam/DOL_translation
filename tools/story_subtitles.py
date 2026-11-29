@@ -20,6 +20,7 @@ CACHE_PATH = ROOT / 'dictionaries' / 'supplement-000-story.json'
 STATS_PATH = ROOT / 'userdata' / 'story-usage.json'
 BIN = ROOT / 'bin' if (ROOT / 'bin' / 'manifest.json').is_file() else ROOT / 'build' / 'bin'
 MODEL = 'deepseek-flash'
+DEFAULT_COLORS = ('80aaff', '7bedb6', '80ffff', '00cdd0', '10c870', 'ff8080')
 FONT = re.compile(r'<font\b([^>]*)>(.*?)</font\s*>', re.I | re.S)
 COLOR = re.compile(r'color\s*=\s*["\']?\s*#([0-9a-f]{6})', re.I)
 TAGS = re.compile(r'<[^>]*>')
@@ -27,7 +28,7 @@ JAPANESE = re.compile(r'[\u3041-\u3096\u30a1-\u30fa]')
 
 
 def parse_records(data, colors=None):
-    """Return complete light-gray/white Japanese entries and consumed offset."""
+    """Return complete light-gray/white/blue/green/cyan Japanese entries and consumed offset."""
     records, end = [], 0
     for m in FONT.finditer(data):
         end = m.end()
@@ -37,7 +38,7 @@ def parse_records(data, colors=None):
         rgb = [int(c.group(1)[i:i+2], 16) for i in (0, 2, 4)]
         if colors is not None and c.group(1).lower() not in colors:
             continue
-        if colors is None and c.group(1).lower() not in ('80aaff', '7bedb6') and (min(rgb) < 180 or max(rgb) - min(rgb) > 30):
+        if colors is None and c.group(1).lower() not in DEFAULT_COLORS and (min(rgb) < 180 or max(rgb) - min(rgb) > 30):
             continue
         raw = re.sub(r'<br\s*/?\s*>', '\n', m.group(2), flags=re.I)
         raw = html.unescape(TAGS.sub('', raw)).strip()
@@ -206,7 +207,7 @@ class App:
         self.root.attributes('-topmost', True)
         self.root.protocol('WM_DELETE_WINDOW', self.close)
         self.root.configure(bg='#182039')
-        self.status = tk.StringVar(value='DeepSeek Flash：默认监听白、蓝、绿色，内容会发送至 DeepSeek。')
+        self.status = tk.StringVar(value='DeepSeek Flash：默认监听白/浅灰、蓝、绿、青、红等频道，内容会发送至 DeepSeek。')
         self.usage_text = tk.StringVar()
         self.original = tk.StringVar(value='等待新的日文对话……')
         self.answer = tk.StringVar(value='翻译会显示在这里。')
@@ -220,7 +221,7 @@ class App:
         controls = tk.Frame(self.root, bg='#182039'); controls.pack(fill='x', padx=14, pady=5)
         self.top = tk.BooleanVar(value=True)
         ttk.Checkbutton(controls, text='窗口置顶', variable=self.top, command=lambda: self.root.attributes('-topmost', self.top.get())).pack(side='left')
-        ttk.Label(controls, text='颜色（留空=白/蓝/绿；逗号分隔）').pack(side='left', padx=(10, 3))
+        ttk.Label(controls, text='颜色（留空=默认全频道；逗号分隔）').pack(side='left', padx=(10, 3))
         self.color_input = ttk.Entry(controls, width=18)
         self.color_input.pack(side='left')
         ttk.Button(controls, text='应用', command=self.set_colors).pack(side='left', padx=4)

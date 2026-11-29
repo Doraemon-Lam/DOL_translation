@@ -19,6 +19,10 @@ class StorySubtitlesTests(unittest.TestCase):
         self.assertEqual(end, len(data))
         self.assertEqual(parse_records(data, {'80aaff'})[0], [('', '通知です')])
         self.assertEqual(parse_records('<FONT color="#7bedb6">こんにちは</FONT>')[0], [('', 'こんにちは')])
+        self.assertEqual(parse_records('<FONT color="#80ffff">安然&gt;おはよう</FONT>')[0], [('安然', 'おはよう')])
+        self.assertEqual(parse_records('<FONT color="#80ffff">安然 ：おはよう</FONT>')[0], [('', '安然 ：おはよう')])
+        for color in ('00cdd0', '10c870', 'ff8080'):
+            self.assertEqual(parse_records(f'<FONT color="#{color}">テストです</FONT>')[0], [('', 'テストです')])
 
     def test_token_usage_and_missing_response(self):
         stats = {}

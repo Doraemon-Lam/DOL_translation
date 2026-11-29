@@ -1,8 +1,8 @@
 # DOL_translation
 
-最新版：**v0.3.1**。请在 [Releases](https://github.com/Doraemon-Lam/DOL_translation/releases/latest) 下载 **DOL-Translation-portable.zip**，完整解压后双击 **DOL-Translation.exe**。支持 64 位 Windows，无需安装 Python 或编译环境；游戏 DLL 为 x86。Source code / Download ZIP 仅为源码。
+最新版：**v0.3.2**。请在 [Releases](https://github.com/Doraemon-Lam/DOL_translation/releases/latest) 下载 **DOL-Translation-portable.zip**，完整解压后双击 **DOL-Translation.exe**。支持 64 位 Windows，无需安装 Python 或编译环境；游戏 DLL 为 x86。Source code / Download ZIP 仅为源码。
 
-此版修复聊天自动折行匹配，支持唯一长尾段先于首行出现。更新后必须退出游戏再重新启动和加载汉化；旧版用户可复制 dictionaries、userdata 和 deepseek.key.protected 保留本机数据。短尾段或歧义片段仍可能漏译，中文断行按长度分配。
+此版新增聊天网页日志默认颜色识别（新增青色 `80ffff`、`00cdd0`、`10c870`、`ff8080`），并在翻译中心内新增「中译日 · 日文对话」翻译助手（支持自然礼貌/轻松口语/游戏短句语气切换、`Ctrl+Enter` 快捷翻译与自动复制到剪贴板）。旧版用户可复制 dictionaries、userdata 和 deepseek.key.protected 保留本机数据。
 
 《大航海时代 Online》日服的实验性原位中文替换工具。直接在游戏生成字形前替换文本，不依赖 OCR。支持任务自动翻译，以及从游戏聊天日志读取剧情、显示翻译字幕和积累词库。
 
