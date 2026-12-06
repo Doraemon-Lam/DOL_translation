@@ -11,6 +11,7 @@ from tkinter import ttk, messagebox, simpledialog
 import msvcrt
 import auto_quest as quest
 import story_subtitles as story
+from story_fragments import StoryFragments
 from dictionary import load
 
 SETTINGS = story.ROOT / 'userdata' / 'hub-settings.json'
@@ -222,6 +223,8 @@ class Hub(story.App):
         self.reader = story.Reader(story.LOG_DIR); self.reader.colors = set(colors) if colors else None
         self.reader.format = 'txt' if self.format_choice.get() == '文本 TXT' else 'html'
         self.quest_reader = QuestReader(quest.LOG)
+        self.story_fragments = StoryFragments(quest.LOG)
+        self.fragment_context = {}
         self.config = dict(
             task=self.channels[0],
             story=self.channels[1],
@@ -288,7 +291,13 @@ class Hub(story.App):
             if not self.active: continue
             try:
                 items = self.quest_reader.poll() if self.channels[0] else []
-                if self.channels[1]: items += [('剧情 · ' + speaker, text) for speaker, text in self.reader.poll()]
+                if self.channels[1]:
+                    for speaker, text in self.reader.poll():
+                        self.story_fragments.observe(text)
+                        items.append(('剧情 · ' + speaker, text))
+                    for fragment, context in self.story_fragments.poll():
+                        self.fragment_context[fragment] = context
+                        items.append(('剧情分行补译', fragment))
                 for channel, text in items:
                     if text in self.pending: continue
                     try: self.jobs.put_nowait((channel, text)); self.pending.add(text)
@@ -309,12 +318,14 @@ class Hub(story.App):
                     result = quest.translate(text, self.key, self.mode, self.note_api_usage)
                     self.task_cache[text] = result; quest.publish(self.task_cache)
                 else:
-                    if self.mode == 'deepseek': result, segments = story.translate(text, self.key, self.note_api_usage)
+                    if self.mode == 'deepseek': result, segments = story.translate(text, self.key, self.note_api_usage, context=self.fragment_context.get(text))
                     else: result, segments = quest.translate(text, provider='local-fast'), None
                     story.publish_story(text, result, segments)
                 self.known[text] = result
                 self.events.put(('done', (result, '缓存命中 · 未调用模型' if cached else '翻译完成 · 词库已保存')))
-            except Exception as exc: self.events.put(('done', ('翻译失败：' + str(exc), '失败；请检查模型、网络或密钥')))
+            except Exception as exc:
+                status = '译文未通过内容校验；未写入词库' if isinstance(exc, ValueError) else '请求或保存失败；请检查网络、密钥及文件权限'
+                self.events.put(('done', ('翻译失败：' + str(exc), status)))
             finally:
                 self.pending.discard(text); self.busy = False; self.jobs.task_done()
 

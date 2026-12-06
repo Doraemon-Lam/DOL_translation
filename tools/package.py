@@ -18,6 +18,8 @@ def main(build_bin=None):
     pairs.append((ROOT/'tools/auto_quest.py','tools/auto_quest.py'))
     pairs.append((ROOT/'tools/story_subtitles.py','tools/story_subtitles.py'))
     pairs.append((ROOT/'tools/translation_hub.py','tools/translation_hub.py'))
+    pairs.append((ROOT/'tools/number_validation.py','tools/number_validation.py'))
+    pairs.append((ROOT/'tools/story_fragments.py','tools/story_fragments.py'))
     for name in ('base.json','supplement-000-0shared-auto.json','supplement-000-0shared-story.json','supplement-001.json','supplement-002.json','supplement-003.json','supplement-004.json'):
         pairs.append((ROOT/'dictionaries'/name,'dictionaries/'+name))
     for name in ('LICENSE.txt','AUTHORS.txt'):

@@ -13,6 +13,7 @@ from tkinter import ttk
 import urllib.request
 from auto_quest import load_key
 from dictionary import compile_dictionary
+from number_validation import same_numbers
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
 LOG_DIR = Path(os.environ.get('USERPROFILE', str(Path.home()))) / 'Documents' / 'KOEI' / 'GV Online' / 'Log' / 'Chat'
@@ -50,11 +51,13 @@ def parse_records(data, colors=None):
     return records, end
 
 
-def translate(text, key, on_usage=None):
+def translate(text, key, on_usage=None, context=None):
     lines = text.split('\n')
-    prompt = ('将游戏日文翻成简体中文，保留人名地名和阿拉伯数字。返回JSON对象：'
+    prompt = ('将游戏日文翻成简体中文，保留人名地名和阿拉伯数字，数字必须保留原值和出现次数，不要改写为汉字。返回JSON对象：'
               'full为整段自然译文；lines为逐行对应的中文字符串数组，长度与原文行数一致。'
               '逐行译文按照上下文连起来通顺，不要增删行。原文：\n' + text)
+    if context:
+        prompt += '\n\n以下是理解用上下文，不要翻译或补写上下文中的其他内容，只翻译上方原文片段：\n' + context
     body = json.dumps({'model': MODEL, 'stream': False, 'thinking': {'type': 'disabled'},
                        'response_format': {'type': 'json_object'}, 'temperature': 0.1,
                        'max_tokens': 1000, 'messages': [{'role': 'user', 'content': prompt}]}).encode('utf-8')
@@ -72,12 +75,12 @@ def translate(text, key, on_usage=None):
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError('模型没有返回完整译文')
     answer = answer.strip()
-    if sorted(re.findall(r'\d+', text)) != sorted(re.findall(r'\d+', answer)):
+    if not same_numbers(text, answer):
         raise ValueError('译文中的数字与原文不一致')
     valid_segments = (isinstance(segments, list) and len(lines) == len(segments)
                       and all(isinstance(s, str) and s.strip() and '\n' not in s and '\r' not in s for s in segments))
     if valid_segments:
-        valid_segments = sorted(re.findall(r'\d+', text)) == sorted(re.findall(r'\d+', ''.join(segments)))
+        valid_segments = same_numbers(text, '\n'.join(segments))
     # A valid whole translation remains useful even if the model split the
     # output differently. Only publish per-line mappings when alignment is safe.
     return answer, [s.strip() for s in segments] if valid_segments else None

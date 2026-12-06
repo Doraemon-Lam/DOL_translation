@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from number_validation import same_numbers
 
 from dictionary import compile_dictionary, load
 
@@ -86,7 +87,7 @@ def translate(text, key='', provider='deepseek', on_usage=None):
         raise ValueError('模型输出为空、截断或格式异常')
     if any(v in answer and k not in text.replace('\n', '') for k, v in glossary.items()):
         raise ValueError('模型输出含原文没有的已知地名')
-    if set(re.findall(r'\d+', text.replace('\n', ''))) != set(re.findall(r'\d+', answer)):
+    if not same_numbers(text, answer):
         raise ValueError('模型输出中的数字与原文不一致')
     # Keep a conservative width for the game's fixed quest panel.
     answer = re.sub(r'\s+', '', answer)

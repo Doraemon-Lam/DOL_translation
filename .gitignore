@@ -27,3 +27,5 @@ runtime-status.json
 
 # Explicitly authorized published log snapshot
 !published-data/missing-text.jsonl
+
+/_internal/
